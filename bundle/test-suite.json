@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "project": "bnb",
+  "source": {
+    "repository_url": "https://github.com/bitsandbytes-foundation/bitsandbytes",
+    "commit": "43bbf8bdef94f0120dba1a7180fd4baa9e077f04",
+    "license": "MIT"
+  },
+  "archive_sha256": "9a6742c1620c58e85148e0aab21c37e7d80c87e2f8ef710a7852738a37623006",
+  "after": {
+    "stock": {
+      "bitsandbytes/backends/default/ops.py": "6be868cdbb319821a45ebe2be60275fa03c96b755245e174886fbd8874de4a93",
+      "bitsandbytes/backends/cuda/ops.py": "1a719e167506f7dc5236ddd99daa724d30794ee7ec39b05555c7cfcd4afb8e54"
+    },
+    "candidate": {
+      "bitsandbytes/backends/default/ops.py": "eac25cac3ee26242a138f7aefc037d0758231bc7480b8ac9e9af57dcc38f01d8",
+      "bitsandbytes/backends/cuda/ops.py": "4ee9ebdc87b3dc46c722a6af237a508a7f5d0e34cfe585d92390d361bcdf69a6"
+    }
+  },
+  "frames": {},
+  "evaluator": "evaluate.py",
+  "result": "results.json",
+  "command": "python3 -IB evaluate.py --run --archive upstream.tar.gz",
+  "entry": "probe.py",
+  "marker": "MXP_PROBE_OK",
+  "fixtures": [
+    {
+      "type": "seeded_python",
+      "path": "tests/case.py",
+      "sha256": "1ca4aa6f3124c1138bde39ef8ba82277b40c9aa9246ed4dce9f685618cf1360e"
+    }
+  ],
+  "cases": [
+    {
+      "id": "baseline",
+      "variant": "stock",
+      "driver": "probe",
+      "seed": 1903,
+      "expected_rc": 1,
+      "required": true,
+      "zh": "核对原版阻塞",
+      "en": "Confirm the original baseline failure",
+      "failure_contains": [
+        "NF4 upstream baseline failed at Linear4bit weight quantization, seed=1903"
+      ],
+      "reject": [],
+      "require_over": false
+    },
+    {
+      "id": "evidence",
+      "variant": "candidate",
+      "driver": "probe",
+      "seed": 1903,
+      "expected_rc": 0,
+      "required": true,
+      "zh": "核对设备输出、CPU 参考和退出状态",
+      "en": "Check device output, CPU reference and exit status",
+      "failure_contains": [],
+      "reject": [],
+      "require_over": false
+    },
+    {
+      "id": "repeat",
+      "variant": "candidate",
+      "driver": "probe",
+      "seed": 7107,
+      "expected_rc": 0,
+      "required": true,
+      "zh": "核对设备输出、CPU 参考和退出状态",
+      "en": "Check device output, CPU reference and exit status",
+      "failure_contains": [],
+      "reject": [],
+      "require_over": false
+    }
+  ]
+}

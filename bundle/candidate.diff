@@ -1,0 +1,140 @@
+--- a/bitsandbytes/backends/default/ops.py
++++ b/bitsandbytes/backends/default/ops.py
+@@ -240,9 +240,13 @@
+     return packed.unsqueeze(1)
+ 
+ 
+-@register_kernel("bitsandbytes::quantize_4bit", "default")
+-def _(
+-    A: torch.Tensor, blocksize: int, quant_type: str, quant_storage: torch.dtype
++def _quantize_4bit_default_impl(
++    A: torch.Tensor,
++    blocksize: int,
++    quant_type: str,
++    quant_storage: torch.dtype,
++    *,
++    use_bucketize: bool = True,
+ ) -> tuple[torch.Tensor, torch.Tensor]:
+     bounds, order = _get_4bit_quantize_bounds(quant_type, A.device)
+     A_flat = A.reshape(-1).float()
+@@ -259,15 +263,25 @@
+         scaled = torch.cat([scaled, torch.clamp(A_flat[full:] / am, -1, 1)])
+     if scaled.numel() % 2:
+         scaled = torch.nn.functional.pad(scaled, (0, 1))
+-    q = torch.bucketize(scaled, bounds, out_int32=True)
++    if use_bucketize:
++        q = torch.bucketize(scaled, bounds, out_int32=True)
++    else:
++        # MACA can fail to compile the bucketize kernel. For the small 4-bit
++        # codebook, count boundaries preceding each value on the same device.
++        # Equality stays in the lower bucket, matching right=False.
++        q = torch.zeros_like(scaled, dtype=torch.int32)
++        for boundary in bounds.unbind(0):
++            q.add_(torch.logical_not(scaled <= boundary))
+     if quant_type != "nf4":
+         q = order[q]
+     q8 = q.to(torch.uint8)
+     return _packed_as_storage((q8[::2] << 4) | q8[1::2], quant_storage), absmax
+ 
+ 
+-@_try_torch_compile(dynamic=False)
+-def _dequantize_4bit_compute(
++register_kernel("bitsandbytes::quantize_4bit", "default")(_quantize_4bit_default_impl)
++
++
++def _dequantize_4bit_compute_eager(
+     A_flat: torch.Tensor,
+     absmax: torch.Tensor,
+     code: torch.Tensor,
+@@ -292,23 +306,29 @@
+     return out.reshape(-1, *shape[1:]).to(dtype)
+ 
+ 
+-@register_kernel("bitsandbytes::dequantize_4bit", "default")
+-def _(
++_dequantize_4bit_compute = _try_torch_compile(dynamic=False)(_dequantize_4bit_compute_eager)
++
++
++def _dequantize_4bit_default_impl(
+     A: torch.Tensor,
+     absmax: torch.Tensor,
+     blocksize: int,
+     quant_type: str,
+     shape: Sequence[int],
+     dtype: torch.dtype,
++    *,
++    compute=_dequantize_4bit_compute,
+ ) -> torch.Tensor:
+     if A.dtype != torch.uint8:
+         A = A.view(torch.uint8)
+     code = _get_4bit_code(quant_type, A.device)
+-    return _dequantize_4bit_compute(A.reshape(-1), absmax, code, blocksize, shape, dtype)
+-
+-
+-@register_kernel("bitsandbytes::gemv_4bit", "default")
+-def _(
++    return compute(A.reshape(-1), absmax, code, blocksize, shape, dtype)
++
++
++register_kernel("bitsandbytes::dequantize_4bit", "default")(_dequantize_4bit_default_impl)
++
++
++def _gemv_4bit_default_impl(
+     A: torch.Tensor,
+     B: torch.Tensor,
+     shapeB: Sequence[int],
+@@ -325,6 +345,9 @@
+         B_dq,
+         bias=None,
+     )
++
++
++register_kernel("bitsandbytes::gemv_4bit", "default")(_gemv_4bit_default_impl)
+ 
+ 
+ def _gemm_4bit_default_impl(
+--- a/bitsandbytes/backends/cuda/ops.py
++++ b/bitsandbytes/backends/cuda/ops.py
+@@ -8,9 +8,40 @@
+ 
+ from bitsandbytes.functional import CUBLAS_Context, _cuda_device_of, get_ptr
+ 
+-from ..._ops import register_kernel
+-from ...cextension import lib
++from ..._ops import register_kernel as _register_kernel
++from ...cextension import ErrorHandlerMockBNBNativeLibrary, lib
+ from ..utils import _warn_gemm_4bit_unaligned
++
++
++register_kernel = _register_kernel
++if 'metax' in str(torch.__version__).lower() and isinstance(lib, ErrorHandlerMockBNBNativeLibrary):
++    from ..default import ops as _default_ops
++
++    # Keep the Library alive for the lifetime of the backend. Direct registration
++    # avoids lazy Dynamo initialization in register_kernel on this PyTorch build.
++    _metax_library = torch.library.Library('bitsandbytes', 'IMPL', 'CUDA')
++    _metax_4bit_kernels = {
++        'bitsandbytes::quantize_4bit': functools.partial(
++            _default_ops._quantize_4bit_default_impl,
++            use_bucketize=False,
++        ),
++        'bitsandbytes::dequantize_4bit': functools.partial(
++            _default_ops._dequantize_4bit_default_impl,
++            compute=_default_ops._dequantize_4bit_compute_eager,
++        ),
++        'bitsandbytes::gemv_4bit': _default_ops._gemv_4bit_default_impl,
++        'bitsandbytes::gemm_4bit': _default_ops._gemm_4bit_default_impl,
++    }
++
++    def register_kernel(op, device_types, *args, **kwargs):
++        if device_types != 'cuda' or op not in _metax_4bit_kernels:
++            return _register_kernel(op, device_types, *args, **kwargs)
++
++        def register(native_impl):
++            _metax_library.impl(op, _metax_4bit_kernels[op])
++            return native_impl
++
++        return register
+ 
+ 
+ def _setup_ctypes(names, argtypes, restype=None):

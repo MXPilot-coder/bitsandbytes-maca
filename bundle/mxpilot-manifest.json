@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "run_id": "c550-bnb-20261228",
+  "source": {
+    "repository_url": "https://github.com/bitsandbytes-foundation/bitsandbytes",
+    "commit": "43bbf8bdef94f0120dba1a7180fd4baa9e077f04",
+    "license": "MIT"
+  },
+  "evidence": {
+    "execution": "local_on_c550",
+    "status": "measured",
+    "outcome": "bounded_local_pass",
+    "review": "repeat-local",
+    "formal_e2": false,
+    "performance_claim": false
+  },
+  "files": [
+    {
+      "path": "candidate.diff",
+      "kind": "source_diff",
+      "sha256": "69e2bea1c33ff18288508f568718ae9e3cbe7de384e6ede77729e8ae99480f8e",
+      "size_bytes": 4800
+    },
+    {
+      "path": "environment.json",
+      "kind": "environment",
+      "sha256": "8549bf95557c5e694639845fb7c1caf369b918f694ac7ad6a31d72a37725af5f",
+      "size_bytes": 595
+    },
+    {
+      "path": "evaluate.py",
+      "kind": "source_code",
+      "sha256": "3ea1c0fc782939639c1fe82814b3be5a7ad4ceca48ead8fbb0ee96954d1b3c65",
+      "size_bytes": 7558
+    },
+    {
+      "path": "EVALUATION.md",
+      "kind": "documentation",
+      "sha256": "3098c05da98f5f64a31c0ba530aab4d59f0f480927821ede3facf2cbea74ee14",
+      "size_bytes": 2087
+    },
+    {
+      "path": "EVALUATION.zh-CN.md",
+      "kind": "documentation",
+      "sha256": "939570137963ba77c60c07cfd8d01cbea57897a2cbe64f274368fe3d111ea5e6",
+      "size_bytes": 2070
+    },
+    {
+      "path": "LICENSE",
+      "kind": "license",
+      "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85",
+      "size_bytes": 1086
+    },
+    {
+      "path": "NOTICE.md",
+      "kind": "license",
+      "sha256": "4bc3a95e162a5fbdb704ec294fcea97706509ac73d9b9432b041e90227097bec",
+      "size_bytes": 171
+    },
+    {
+      "path": "README.md",
+      "kind": "documentation",
+      "sha256": "cc6f9a50dd94ef7d73df87e906a00b89c6c70e989d6a69dbb194125444061b9f",
+      "size_bytes": 2731
+    },
+    {
+      "path": "README.zh-CN.md",
+      "kind": "documentation",
+      "sha256": "d4520f46765a8f95e5c9ecae5c9215f1e6c8b7a824afb0fbfb563eb5232cb33d",
+      "size_bytes": 2687
+    },
+    {
+      "path": "records/baseline.json",
+      "kind": "correctness_report",
+      "sha256": "f40ccc542afafa02553edec2c867eedbf7b72462288d6a541b4b786f12f9ae6b",
+      "size_bytes": 320
+    },
+    {
+      "path": "records/evidence.json",
+      "kind": "correctness_report",
+      "sha256": "66e62e0c72e4b336dbd54706488f50058fb0f44c093147797ebe43ed97667a81",
+      "size_bytes": 677
+    },
+    {
+      "path": "records/repeat.json",
+      "kind": "correctness_report",
+      "sha256": "cfe468e7eb3a481c1b49dd6afe2342b551cf4ebe401278dfbe88c0df4138a8f6",
+      "size_bytes": 676
+    },
+    {
+      "path": "requirements.txt",
+      "kind": "environment",
+      "sha256": "4178602ea0ecba8bad546820fa78f39599d4c49adb7538d84ea86a0dcf0fd280",
+      "size_bytes": 55
+    },
+    {
+      "path": "results.json",
+      "kind": "correctness_report",
+      "sha256": "ecfab1a3f97afa26392b8accaeeef45c1125c157d96447df33214eb174f4cbd0",
+      "size_bytes": 1161
+    },
+    {
+      "path": "test-suite.json",
+      "kind": "manifest",
+      "sha256": "5a6c19a9f7d82a90ae1121fec1bfd2240178f361604073c7c55410f8c648a3e6",
+      "size_bytes": 2360
+    },
+    {
+      "path": "tests/case.py",
+      "kind": "source_code",
+      "sha256": "1ca4aa6f3124c1138bde39ef8ba82277b40c9aa9246ed4dce9f685618cf1360e",
+      "size_bytes": 9333
+    },
+    {
+      "path": "tests/probe.py",
+      "kind": "source_code",
+      "sha256": "6c8e62c93c2dd6fcb3f7e920f4a2354e4b690f4b07102310dbb389f7dc63889d",
+      "size_bytes": 1803
+    }
+  ],
+  "manifest_sha256": "a6d69cc362dfa826c67ecce12f246f33b8422f59285b114d5c89e078f6bd2de7"
+}
